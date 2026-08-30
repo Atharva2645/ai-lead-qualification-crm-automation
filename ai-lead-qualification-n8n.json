@@ -1,0 +1,553 @@
+{
+  "name": "ai leads",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an AI Lead Qualification Assistant.\n\nAnalyze the following lead:\n\nName: {{$json[\"Full Name\"]}}\nEmail: {{$json[\"Email\"]}}\nCompany: {{$json[\"Company Name\"]}}\nBusiness Requirement: {{$json[\"Business Requirement\"]}}\nBudget: {{$json[\"Budget\"]}}\nExpected Timeline: {{$json[\"Expected Timeline\"]}}\nLead Source: {{$json[\"Lead Source\"]}}\n\nDetermine:\n\n1. Lead score from 0 to 100\n2. Priority: High, Medium, or Low\n3. Main requirement\n4. Reason for the score\n5. Recommended next action\n\nGive the result using the required structured output format.",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        224,
+        0
+      ],
+      "id": "3cfcb469-2802-4c75-a6b1-5d44028980c0",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        160,
+        208
+      ],
+      "id": "fc9f35cb-c619-4e2b-80cb-bbf337dd90ee",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "n3PQM76T7jvVAgsd",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"lead_score\": 88,\n  \"priority\": \"High\",\n  \"main_requirement\": \"AI chatbot for customer support\",\n  \"reason\": \"The lead has a clear requirement and a substantial budget.\",\n  \"recommended_next_action\": \"Schedule a discovery call\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        368,
+        208
+      ],
+      "id": "2e67e01e-052f-425e-88e5-64126823fe19",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e5d85fde-ffcd-45e0-857e-a9b7accd0527",
+              "leftValue": "={{ $json.output.lead_score }}",
+              "rightValue": 70,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        592,
+        0
+      ],
+      "id": "3387ba89-79fd-4c07-920c-2478005d1ff4",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1pk9VchegEmRz869eRYY1cgjsbB39w8MZGanW08Gb4P0",
+          "mode": "list",
+          "cachedResultName": "ai lead management",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pk9VchegEmRz869eRYY1cgjsbB39w8MZGanW08Gb4P0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 143544517,
+          "mode": "list",
+          "cachedResultName": "Qualified Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pk9VchegEmRz869eRYY1cgjsbB39w8MZGanW08Gb4P0/edit#gid=143544517"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Priority": "={{$json.output.priority}}",
+            "Reason": "={{$json.output.reason}}",
+            "Recommended Next Action": "={{$json.output.recommended_next_action}}  And:",
+            "Lead Score": "={{$json.output.lead_score}}",
+            "Timestamp": "={{ $('Google Sheets Trigger').item.json[\"Timestamp\"] }}",
+            "Full Name": "={{ $('Google Sheets Trigger').item.json[\"Full Name\"] }}",
+            "Email": "={{ $('Google Sheets Trigger').item.json[\"Email\"] }}",
+            "Company Name": "={{ $('Google Sheets Trigger').item.json[\"Company Name\"] }}",
+            "Business Requirement": "={{ $('Google Sheets Trigger').item.json[\"Business Requirement\"] }}",
+            "Budget": "={{ $('Google Sheets Trigger').item.json[\"Budget\"] }}",
+            "Expected Timeline": "={{ $('Google Sheets Trigger').item.json[\"Expected Timeline\"] }}",
+            "Lead Source": "={{ $('Google Sheets Trigger').item.json[\"Lead Source\"] }}",
+            "Status": "Qualified"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company Name",
+              "displayName": "Company Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Business Requirement",
+              "displayName": "Business Requirement",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Budget",
+              "displayName": "Budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Expected Timeline",
+              "displayName": "Expected Timeline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Lead Source",
+              "displayName": "Lead Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Lead Score",
+              "displayName": "Lead Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Recommended Next Action",
+              "displayName": "Recommended Next Action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        816,
+        -80
+      ],
+      "id": "32a4fe2f-29f9-4e80-b75a-cd6caf27ad44",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "bb7wkT63EgiykOKQ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1pk9VchegEmRz869eRYY1cgjsbB39w8MZGanW08Gb4P0",
+          "mode": "list",
+          "cachedResultName": "ai lead management",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pk9VchegEmRz869eRYY1cgjsbB39w8MZGanW08Gb4P0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1943669235,
+          "mode": "list",
+          "cachedResultName": "Low priority",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pk9VchegEmRz869eRYY1cgjsbB39w8MZGanW08Gb4P0/edit#gid=1943669235"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_score": "=lead_score {{ $json.output.lead_score }}",
+            "priority": "=priority {{ $json.output.priority }}",
+            "main_requirement": "=main_requirement {{ $json.output.main_requirement }}",
+            "reason": "=reason {{ $json.output.reason }}",
+            "recommended_next_action": "=recommended_next_action {{ $json.output.recommended_next_action }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "lead_score",
+              "displayName": "lead_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "main_requirement",
+              "displayName": "main_requirement",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "recommended_next_action",
+              "displayName": "recommended_next_action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        816,
+        128
+      ],
+      "id": "d40b6bde-e01c-49bd-904f-6bb65dc0ee35",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "bb7wkT63EgiykOKQ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "73c7ebc1-458b-4c2e-8a86-eb3b11edb249",
+      "name": "Webhook",
+      "webhookId": "4e7f55c6-742b-425a-ac27-51a87571d51a"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1qvm9qA-SSgQn9IcHPmInyEMFWi1pYuPnLMOWPRJUw2k",
+          "mode": "list",
+          "cachedResultName": "AI Lead Qualification Form (Responses)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qvm9qA-SSgQn9IcHPmInyEMFWi1pYuPnLMOWPRJUw2k/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 788522726,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qvm9qA-SSgQn9IcHPmInyEMFWi1pYuPnLMOWPRJUw2k/edit#gid=788522726"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        -176
+      ],
+      "id": "9ff2f9f5-fdd6-4d01-b092-37a503632aee",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "FHxg5BwDdBsExh99",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Google Sheets Trigger').item.json.Email }}",
+        "subject": "=Thank you for your inquiry – {{ $('Google Sheets Trigger').item.json['Business Requirement'] }}",
+        "message": "=<p>Hi {{ $('Google Sheets Trigger').first().json['Full Name'] }},</p>\n\n<p>Thank you for reaching out to us. We have reviewed your requirement and would be happy to understand your project in more detail.</p>\n\n<p><strong>Next Step:</strong><br>\n{{ $('Basic LLM Chain').first().json.output.recommended_next_action }}\n</p>\n\n<p>Our team will get in touch with you shortly to discuss your requirements, timeline, and budget.</p>\n\n<p>Thank you,<br>\nAI Lead Management Team</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1040,
+        -80
+      ],
+      "id": "ef960dd5-ff4f-4b4b-9624-8379f136222f",
+      "name": "Send a message",
+      "webhookId": "4e015a70-02b4-4859-ae6e-09261e92c973",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "tWYFBUxlB05DQNKE",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "45fdb6f8-b917-4b3d-8aa0-b298f0ddf639",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0d118a029062639c68c6d5e0d48c5be3b024dad59153f9377f8f99cc8239fe4f"
+  },
+  "nodeGroups": [],
+  "id": "fYN4BN5q0zVkwnGz",
+  "tags": []
+}
